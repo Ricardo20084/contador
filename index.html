@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Bloom v2 - Organização Total</title>
+    <style>
+        :root {
+            --primary-pink: #ffafcc;
+            --soft-purple: #cdb4db;
+            --light-blue: #a2d2ff;
+            --bg-color: #fdf0f5;
+            --text-color: #4a4e69;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 2rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 { color: #b5838d; margin-top: 0; font-size: 1.6rem; }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-pink);
+            outline: none;
+            flex: 1;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus { border-color: var(--soft-purple); box-shadow: 0 0 8px rgba(205, 180, 219, 0.5); }
+
+        button:active { transform: scale(0.95); }
+
+        .history-section {
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            padding: 10px;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            border: 1px solid #ffe5ec;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card-timer {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #6d6875;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .card-buttons button { flex: 1; padding: 10px; font-size: 0.9rem; }
+
+        .btn-play { background-color: #b5e48c; color: #2d4714; }
+        .btn-pause { background-color: #ffd166; color: #5e4a00; }
+        .btn-finish { background-color: #ff87ab; color: white; }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .subject-title { font-weight: bold; color: #b5838d; text-transform: uppercase; letter-spacing: 1px; }
+
+        .total-time { font-size: 0.85rem; background: var(--light-blue); padding: 4px 10px; border-radius: 20px; color: white; }
+
+        .history-container {
+            width: 100%;
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        .date-group {
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 4px;
+        }
+
+        .date-label { font-weight: bold; color: #6d6875; display: block; margin-bottom: 2px; }
+        .date-row { display: flex; justify-content: space-between; color: #4a4e69; }
+
+        .empty-msg { 
+            font-style: italic; 
+            color: #aaa; 
+            margin-top: 20px;
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+        
+        .clear-btn {
+            background: none;
+            border: 1px solid #ff87ab;
+            color: #ff87ab;
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            margin-top: 20px;
+        }
+
+        .chart-wrapper {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 1.5rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 20px;
+            height: 300px;
+            display: none;
+        }
+
+        .delete-subject-btn {
+            background: none;
+            border: none;
+            color: #ff87ab;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 0 5px;
+            transition: color 0.3s;
+        }
+        .delete-subject-btn:hover { color: #ff4d6d; }
+
+        .reward-card {
+            background: #ffe5ec;
+            border: 2px solid #ff87ab;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌸 Estudar com Amor</h1>
+    <div class="input-group">
+        <input type="text" id="subjectInput" placeholder="Digite uma matéria...">
+        <button class="btn-play" onclick="addSubject()">Adicionar</button>
+    </div>
+    <div class="input-group" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+        <input type="number" id="goalInput" placeholder="Meta de horas totais..." min="0" step="0.5">
+        <button class="btn-play" style="background-color: var(--soft-purple); color: white;" onclick="updateGoal()">Definir Meta</button>
+    </div>
+</div>
+
+<div class="reward-card" id="rewardContainer">
+    <h3 style="margin: 0; color: #ff7096;">✨ Recompensa de Amor ✨</h3>
+    <p id="rewardMessage" style="margin: 10px 0 0; font-weight: 500;"></p>
+</div>
+
+<div class="chart-wrapper" id="chartWrapper">
+    <canvas id="studyChart"></canvas>
+</div>
+
+<div class="history-section" id="historySection">
+    </div>
+
+<button class="clear-btn" style="border-color: var(--light-blue); color: var(--light-blue); margin-right: 10px;" onclick="exportToCSV()">Exportar Histórico (CSV)</button>
+<button class="clear-btn" onclick="clearAll()">Apagar todo o histórico</button>
+
+<!-- Biblioteca para o efeito de confete -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<!-- Biblioteca para o gráfico -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let studyData = JSON.parse(localStorage.getItem('studyData')) || {};
+    let studyGoal = localStorage.getItem('studyGoal') || 0;
+    let activeIntervals = {};
+    let studyChart;
+    
+    const cardColors = ['#ffe5ec', '#e2f0fb', '#e2fbe5', '#fff4e2', '#f3e2fb', '#e2fafb'];
+
+    document.getElementById('goalInput').value = studyGoal || "";
+
+    const lovePhrases = [
+        "Seu esforço é a prova mais linda de amor pelo seu futuro! ✨",
+        "Mais uma hora vencida! O conhecimento é o único tesouro que ninguém pode te tirar. ❤️",
+        "Você brilha mais a cada hora de dedicação. Orgulho define! 🌸",
+        "O amor transforma o cansaço em satisfação. Continue, você é incrível! 💖",
+        "Cada minuto conta quando se estuda com o coração. Parabéns por mais essa hora! 🏆"
+    ];
+
+    // Loop global para atualizar os cronômetros ativos
+    setInterval(() => {
+        Object.keys(studyData).forEach(subject => {
+            if (studyData[subject].isRunning) {
+                const now = Date.now();
+                studyData[subject].currentSession += (now - studyData[subject].lastTick);
+                studyData[subject].lastTick = now;
+                updateCardTimer(subject);
+            }
+        });
+    }, 1000);
+
+    function timeToString(time) {
+        let diffInHrs = time / 3600000;
+        let hh = Math.floor(diffInHrs);
+        let diffInMin = (diffInHrs - hh) * 60;
+        let mm = Math.floor(diffInMin);
+        let diffInSec = (diffInMin - mm) * 60;
+        let ss = Math.floor(diffInSec);
+        return `${hh.toString().padStart(2, "0")}:${mm.toString().padStart(2, "0")}:${ss.toString().padStart(2, "0")}`;
+    }
+
+    function addSubject() {
+        const input = document.getElementById("subjectInput");
+        const name = input.value.trim();
+        if (!name) return;
+
+        if (!studyData[name]) {
+            studyData[name] = { 
+                total: 0, 
+                sessions: [], 
+                currentSession: 0, 
+                isRunning: false,
+                lastTick: 0
+            };
+            saveData();
+            renderHistory();
+        }
+        input.value = "";
+    }
+
+    function toggleSubject(subject) {
+        const data = studyData[subject];
+        data.isRunning = !data.isRunning;
+        
+        if (data.isRunning) {
+            data.lastTick = Date.now();
+        }
+        
+        saveData();
+        renderHistory();
+    }
+
+    function finishSession(subject) {
+        const data = studyData[subject];
+        const sessionTime = data.currentSession;
+        const oldGlobalTotal = calculateGlobalTotal();
+
+        if (sessionTime > 1000) {
+            data.sessions.push({
+                date: new Date().toLocaleDateString(),
+                duration: sessionTime
+            });
+            data.total += sessionTime;
+            
+            const newGlobalTotal = calculateGlobalTotal();
+            if (Math.floor(newGlobalTotal / 3600000) > Math.floor(oldGlobalTotal / 3600000)) {
+                showReward();
+            }
+        }
+
+        data.currentSession = 0;
+        data.isRunning = false;
+        saveData();
+        renderHistory();
+    }
+
+    function calculateGlobalTotal() {
+        return Object.values(studyData).reduce((acc, curr) => acc + curr.total, 0);
+    }
+
+    function updateCardTimer(subject) {
+        const display = document.getElementById(`timer-${subject}`);
+        if (display) {
+            display.innerText = timeToString(studyData[subject].currentSession);
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('studyData', JSON.stringify(studyData));
+    }
+
+    function showReward() {
+        const container = document.getElementById("rewardContainer");
+        const msg = document.getElementById("rewardMessage");
+        msg.innerText = lovePhrases[Math.floor(Math.random() * lovePhrases.length)];
+        container.style.display = "block";
+
+        // Dispara o efeito de confete
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#ffafcc', '#cdb4db', '#a2d2ff', '#ff87ab'] // Cores combinando com o tema
+        });
+    }
+
+    function renderHistory() {
+        const section = document.getElementById("historySection");
+        section.innerHTML = "";
+
+        const subjects = Object.keys(studyData);
+        
+        if (subjects.length === 0) {
+            section.innerHTML = '<p class="empty-msg">Nenhum estudo registrado ainda. Vamos começar? ✨</p>';
+            return;
+        }
+
+        subjects.forEach((subject, index) => {
+            const card = document.createElement("div");
+            card.className = "subject-card";
+            card.style.backgroundColor = cardColors[index % cardColors.length];
+            
+            // Agrupar sessões por data
+            const sessionsByDate = {};
+            studyData[subject].sessions.forEach(s => {
+                if (!sessionsByDate[s.date]) sessionsByDate[s.date] = 0;
+                sessionsByDate[s.date] += s.duration;
+            });
+
+            let historyHtml = "";
+            Object.keys(sessionsByDate).reverse().forEach(date => {
+                historyHtml += `
+                    <div class="date-group">
+                        <span class="date-label">📅 ${date}</span>
+                        <div class="date-row"><span>Tempo total:</span> <span>${timeToString(sessionsByDate[date])}</span></div>
+                    </div>`;
+            });
+            
+            card.innerHTML = `
+                <div class="subject-header">
+                    <div>
+                        <span class="subject-title">${subject}</span>
+                        <button class="delete-subject-btn" onclick="deleteSubject('${subject.replace(/'/g, "\\'")}')" title="Excluir matéria">×</button>
+                    </div>
+                    <span class="total-time">Total: ${timeToString(studyData[subject].total)}</span>
+                </div>
+                <div class="card-timer" id="timer-${subject}">${timeToString(studyData[subject].currentSession || 0)}</div>
+                <div class="card-buttons">
+                    <button class="${studyData[subject].isRunning ? 'btn-pause' : 'btn-play'}" onclick="toggleSubject('${subject.replace(/'/g, "\\'")}')">
+                        ${studyData[subject].isRunning ? 'Pausar' : 'Iniciar'}
+                    </button>
+                    <button class="btn-finish" onclick="finishSession('${subject.replace(/'/g, "\\'")}')">Terminar</button>
+                </div>
+                <div class="history-container">
+                    <div style="font-weight:bold; margin-bottom:5px; color:#b5838d;">Histórico Diário:</div>
+                    ${historyHtml || '<div style="color:#aaa; text-align:center;">Nenhuma sessão salva</div>'}
+                </div>
+            `;
+            section.appendChild(card);
+        });
+
+        if (window.Chart) updateChart();
+    }
+
+    function updateChart() {
+        const wrapper = document.getElementById("chartWrapper");
+        const subjects = Object.keys(studyData);
+
+        if (subjects.length === 0) {
+            wrapper.style.display = "none";
+            if (studyChart) {
+                studyChart.destroy();
+                studyChart = null;
+            }
+            return;
+        }
+
+        wrapper.style.display = "block";
+        const data = subjects.map(s => (studyData[s].total / 3600000));
+        const colors = subjects.map((_, i) => cardColors[i % cardColors.length]);
+
+        if (studyChart) {
+            studyChart.data.labels = subjects;
+            studyChart.data.datasets[0].data = data;
+            studyChart.data.datasets[0].backgroundColor = colors;
+            studyChart.options.scales.y.suggestedMax = parseFloat(studyGoal) || 0;
+            studyChart.update();
+        } else {
+            const ctx = document.getElementById('studyChart').getContext('2d');
+            studyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: subjects,
+                    datasets: [{
+                        label: 'Horas Estudadas',
+                        data: data,
+                        backgroundColor: colors,
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => ` Total: ${context.raw.toFixed(2)}h`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            title: { display: true, text: 'Horas' },
+                            suggestedMax: parseFloat(studyGoal) || 0
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'horizontalLine',
+                    afterDraw: (chart) => {
+                        const goal = parseFloat(studyGoal);
+                        if (!goal || goal <= 0) return;
+                        
+                        const { ctx, chartArea: { left, right }, scales: { y } } = chart;
+                        const yPos = y.getPixelForValue(goal);
+                        
+                        // Garante que a linha só apareça se estiver dentro da área visível do gráfico
+                        if (yPos < chart.chartArea.top || yPos > chart.chartArea.bottom) return;
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.setLineDash([6, 6]); // Linha tracejada
+                        ctx.moveTo(left, yPos);
+                        ctx.lineTo(right, yPos);
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = '#ff7096'; // Cor combinando com o tema
+                        ctx.stroke();
+                        
+                        ctx.fillStyle = '#ff7096';
+                        ctx.font = 'bold 12px Segoe UI';
+                        ctx.textAlign = 'right';
+                        ctx.fillText(`Meta: ${goal}h`, right, yPos - 8);
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+    }
+
+    function updateGoal() {
+        const val = parseFloat(document.getElementById('goalInput').value);
+        studyGoal = isNaN(val) ? 0 : val;
+        localStorage.setItem('studyGoal', studyGoal);
+        if (studyChart) updateChart();
+    }
+
+    renderHistory();
+
+    function deleteSubject(subject) {
+        delete studyData[subject];
+        localStorage.setItem('studyData', JSON.stringify(studyData));
+        renderHistory();
+    }
+
+    function clearAll() {
+        studyData = {};
+        localStorage.removeItem('studyData');
+        renderHistory();
+        document.getElementById("rewardContainer").style.display = "none";
+    }
+
+    function exportToCSV() {
+        const subjects = Object.keys(studyData);
+        if (subjects.length === 0) {
+            return;
+        }
+
+        let csv = "Matéria,Data,Duração (HH:MM:SS),Horas Decimais\n";
+        subjects.forEach(subject => {
+            studyData[subject].sessions.forEach(session => {
+                const durationStr = timeToString(session.duration);
+                const hoursDecimal = (session.duration / 3600000).toFixed(2);
+                csv += `"${subject}","${session.date}","${durationStr}",${hoursDecimal.replace('.', ',')}\n`;
+            });
+        });
+
+        // Adiciona resumo por matéria ao final
+        csv += "\nRESUMO POR MATÉRIA\n";
+        csv += "Matéria,Tempo Total (HH:MM:SS),Total Decimal\n";
+        subjects.forEach(subject => {
+            const totalDurationStr = timeToString(studyData[subject].total);
+            const totalHoursDecimal = (studyData[subject].total / 3600000).toFixed(2);
+            csv += `"${subject}","${totalDurationStr}",${totalHoursDecimal.replace('.', ',')}\n`;
+        });
+
+        const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", "historico_estudos.csv");
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
